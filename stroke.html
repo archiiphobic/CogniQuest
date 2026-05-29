@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Changing Doors — Step Into the Unknown</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="stroke.css">
+</head>
+<body>
+
+  <!-- ── FIXED BACKGROUND ── -->
+  <div class="bg-scene" aria-hidden="true">
+    <div class="bg-glow-center"></div>
+    <canvas id="handsCanvas"></canvas>
+    <div class="grain"></div>
+  </div>
+
+  <div class="page">
+
+    <!-- ── NAV ── -->
+    <nav>
+      <div class="nav-logo">Changing <em>Doors</em></div>
+      <ul class="nav-links">
+        <li><a href="#">Explore</a></li>
+        <li><a href="#">Leaderboard</a></li>
+        <li><a href="#">Research</a></li>
+        <li><a href="#">Profile</a></li>
+      </ul>
+    </nav>
+
+    <!-- ── HERO ── -->
+    <section class="hero">
+      <div class="hero-tag">Featured Game · Cognitive Speed</div>
+
+      <div class="hero-door-row" aria-hidden="true">
+        <div class="deco-door" style="--fd:7s">
+          <div class="door-frame"></div>
+          <div class="door-step"></div>
+        </div>
+        <div class="deco-door large" style="--fd:5s">
+          <div class="door-frame"></div>
+          <div class="door-step"></div>
+        </div>
+        <div class="deco-door" style="--fd:8s">
+          <div class="door-frame"></div>
+          <div class="door-step"></div>
+        </div>
+      </div>
+
+      <h1 class="hero-title">Changing<br><em>Doors</em></h1>
+      <div class="arch-deco"></div>
+      <p class="hero-sub">Choose the right door. Trust your instincts. Step into the unknown.</p>
+      <button class="hero-cta" onclick="scrollToGame()">Begin Your Journey</button>
+    </section>
+
+    <!-- ── GAME ── -->
+    <section class="game-section" id="gameSection">
+
+      <!-- Level Map -->
+      <div class="level-map" id="levelMap" role="navigation" aria-label="Level selection"></div>
+
+      <!-- Game Arena -->
+      <div id="gameArena" style="position:relative;">
+
+        <!-- Idle Screen -->
+        <div id="idleScreen">
+          <div class="idle-arch">
+            <svg viewBox="0 0 80 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="5" y="45" width="16" height="52" fill="rgba(180,140,220,0.25)" rx="2"/>
+              <rect x="59" y="45" width="16" height="52" fill="rgba(180,140,220,0.25)" rx="2"/>
+              <path d="M5 45 Q5 5 40 5 Q75 5 75 45" stroke="rgba(220,170,50,0.6)" stroke-width="3" fill="none"/>
+              <line x1="40" y1="20" x2="40" y2="97" stroke="rgba(220,170,50,0.2)" stroke-width="1.5"/>
+              <circle cx="40" cy="52" r="5" fill="rgba(220,170,50,0.5)"/>
+            </svg>
+          </div>
+          <div class="idle-title">Which door calls to you?</div>
+          <div class="idle-sub">Select a level below, or begin from the start. React quickly — every millisecond matters.</div>
+          <button class="start-level-btn" id="startBtn" onclick="beginLevel(0)">Open the First Door</button>
+        </div>
+
+        <!-- Timer Strip -->
+        <div class="timer-strip" id="timerStrip" style="display:none">
+          <div class="timer-fill" id="timerFill"></div>
+        </div>
+
+        <!-- Arena Header -->
+        <div class="arena-header" id="arenaHeader" style="display:none">
+          <div class="arena-level-tag" id="levelTag">Level 1 — The Threshold</div>
+          <div class="arena-round-info" id="roundInfo">Round 1 of 5</div>
+        </div>
+
+        <!-- Prompt -->
+        <div class="game-prompt" id="gamePrompt" style="display:none">
+          <div class="prompt-text" id="promptText"></div>
+        </div>
+
+        <!-- Door Grid -->
+        <div id="doorGrid" style="display:none"></div>
+
+        <!-- Overlay: Correct -->
+        <div class="overlay" id="overlayCorrect">
+          <div class="overlay-emoji">✨</div>
+          <div class="overlay-title">Right door!</div>
+          <div class="overlay-sub" id="correctSubText">Keep going…</div>
+        </div>
+
+        <!-- Overlay: Wrong -->
+        <div class="overlay" id="overlayUhOh">
+          <div class="overlay-emoji">🚪</div>
+          <div class="overlay-title">Uh-oh…</div>
+          <div class="overlay-sub">Wrong door. The path closed.</div>
+          <button class="overlay-btn" onclick="retryLevel()">Try Again</button>
+        </div>
+
+        <!-- Overlay: Level Done -->
+        <div class="overlay" id="overlayLevelDone">
+          <div class="overlay-emoji">🌙</div>
+          <div class="overlay-title">Level Complete</div>
+          <div class="overlay-sub" id="levelDoneSub">You've passed through.</div>
+          <button class="overlay-btn" onclick="nextLevel()">Next Door Awaits</button>
+        </div>
+
+        <!-- Overlay: Timeout -->
+        <div class="overlay" id="overlayTimeout">
+          <div class="overlay-emoji">⏳</div>
+          <div class="overlay-title">Time ran out</div>
+          <div class="overlay-sub">The door swung shut.</div>
+          <button class="overlay-btn" onclick="retryLevel()">Try Again</button>
+        </div>
+
+      </div><!-- /#gameArena -->
+
+      <!-- Progress Chart -->
+      <div id="chartSection">
+        <div class="chart-title">Your Reaction Map</div>
+        <div class="chart-sub" id="chartSubText">Reaction times per round · this level</div>
+        <canvas id="rtChart" height="180"></canvas>
+        <div class="chart-legend">
+          <div class="leg-item">
+            <div class="leg-dot" style="background:rgba(220,170,60,0.9)"></div>
+            Reaction time (ms)
+          </div>
+          <div class="leg-item">
+            <div class="leg-dot" style="background:rgba(200,100,180,0.7)"></div>
+            Average
+          </div>
+        </div>
+      </div>
+
+    </section><!-- /#gameSection -->
+
+    <!-- ── ABOUT ── -->
+    <section class="about-section">
+      <div class="about-label">Why this game?</div>
+      <p class="about-text">"Changing Doors trains perceptual speed and decision-making — the cognitive skills that open every other door in life."</p>
+    </section>
+
+  </div><!-- /.page -->
+
+  <script src="stroke.js"></script>
+</body>
+</html>

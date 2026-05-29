@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Accessible Mini-Games - Celestial Night</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+  
+  <script src="https://unpkg.com/feather-icons"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  
+  <style>
+    /* =========================================
+       BASE, RESET & THEME VARIABLES
+       ========================================= */
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+    
+    :root {
+      --glass-bg: rgba(11, 25, 44, 0.65);
+      --glass-border: rgba(255, 255, 255, 0.15);
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --gold-accent: #fbbf24;
+    }
+
+    body { 
+      background-color: #050b14; 
+      color: var(--text-main); 
+      overflow: hidden; 
+      /* Apply the new background image */
+      background-image: url('parkin.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+
+    h1, h2, h3 { font-family: 'Playfair Display', serif; }
+    button { cursor: pointer; border: none; background: none; }
+    .hidden { display: none !important; }
+
+    /* =========================================
+       LAYOUT & SCREENS
+       ========================================= */
+    #app-container { width: 100vw; height: 100vh; position: relative; }
+    .screen { display: none; width: 100%; height: 100%; flex-direction: column; align-items: center; justify-content: center; position: absolute; top: 0; left: 0; transition: background-color 0.5s, box-shadow 0.5s; padding: 24px; }
+    .screen.active { display: flex; animation: fadeIn 0.5s ease; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* =========================================
+       HOME SCREEN
+       ========================================= */
+    .header-text { text-align: center; margin-bottom: 50px; text-shadow: 0 4px 10px rgba(0,0,0,0.8); }
+    .icon-container { display: inline-flex; padding: 16px; background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(10px); border-radius: 50%; color: var(--gold-accent); margin-bottom: 20px; box-shadow: 0 0 20px rgba(251, 191, 36, 0.2); }
+    .icon-container svg { width: 50px; height: 50px; }
+    .header-text h1 { font-size: 4.5rem; font-weight: 900; margin-bottom: 10px; color: #ffffff; letter-spacing: 2px;}
+    .header-text p { font-size: 1.5rem; color: var(--text-muted); font-weight: 500; font-family: 'Playfair Display', serif; font-style: italic; }
+
+    .cards-container { display: grid; grid-template-columns: 1fr; gap: 32px; width: 100%; max-width: 900px; }
+    @media(min-width: 768px) { .cards-container { grid-template-columns: 1fr 1fr; } }
+
+    .game-card { 
+      position: relative; 
+      background: var(--glass-bg); 
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      padding: 40px; 
+      border-radius: 30px; 
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5); 
+      border: 1px solid var(--glass-border); 
+      text-align: left; 
+      overflow: hidden; 
+      transition: all 0.3s ease; 
+    }
+    .game-card:hover { transform: translateY(-5px); border-color: rgba(255,255,255,0.4); box-shadow: 0 25px 50px rgba(0,0,0,0.7), 0 0 30px rgba(255,255,255,0.1); }
+    .game-card:active { transform: scale(0.98); }
+
+    .card-bg { position: absolute; right: -50px; top: -50px; width: 180px; height: 180px; border-radius: 50%; transition: 0.5s; z-index: 0; filter: blur(40px); opacity: 0.5; }
+    .game-card:hover .card-bg { transform: scale(1.2); opacity: 0.8; }
+    .bg-red { background-color: #ef4444; }
+    .bg-blue { background-color: #3b82f6; }
+
+    .game-card h2 { position: relative; font-size: 2.2rem; font-weight: 700; margin-bottom: 16px; color: white; z-index: 1; }
+    .game-card p { position: relative; font-size: 1.2rem; color: var(--text-muted); z-index: 1; line-height: 1.5; }
+    .play-link { position: relative; margin-top: 32px; display: flex; align-items: center; gap: 8px; font-weight: bold; font-size: 1.2rem; z-index: 1; text-transform: uppercase; letter-spacing: 1px;}
+    .text-red { color: #fca5a5; }
+    .text-blue { color: #93c5fd; }
+
+    footer { margin-top: 60px; color: rgba(255,255,255,0.4); font-size: 1.1rem; font-family: 'Playfair Display', serif; font-style: italic; }
+
+    /* =========================================
+       SHARED COMPONENTS
+       ========================================= */
+    .btn-back { position: absolute; top: 32px; left: 32px; display: flex; align-items: center; gap: 8px; background: var(--glass-bg); backdrop-filter: blur(10px); border: 1px solid var(--glass-border); color: white; padding: 12px 20px; border-radius: 30px; font-weight: bold; font-size: 1rem; transition: 0.2s; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+    .btn-back:hover { background: rgba(255,255,255,0.1); }
+    .btn-back:active { transform: scale(0.95); }
+
+    .btn { padding: 20px 32px; border-radius: 20px; font-weight: bold; font-size: 1.3rem; display: flex; align-items: center; justify-content: center; gap: 12px; min-width: 200px; transition: 0.2s; border: 1px solid rgba(255,255,255,0.2); backdrop-filter: blur(5px); text-transform: uppercase; letter-spacing: 1px;}
+    .btn:active { transform: scale(0.95); }
+    .btn-success { background: rgba(16, 185, 129, 0.8); color: white; box-shadow: 0 0 20px rgba(16, 185, 129, 0.4); }
+    .btn-success:hover { background: rgba(16, 185, 129, 1); }
+    .btn-danger { background: rgba(239, 68, 68, 0.8); color: white; box-shadow: 0 0 20px rgba(239, 68, 68, 0.4); }
+    .btn-danger:hover { background: rgba(239, 68, 68, 1); }
+    .btn-secondary { background: rgba(255, 255, 255, 0.1); color: white; }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.2); }
+
+    /* =========================================
+       GAME 1: RED LIGHT GREEN LIGHT
+       ========================================= */
+    /* Instead of solid backgrounds, we use a glowing tint overlay */
+    .tint-green { background-color: rgba(34, 197, 94, 0.05) !important; box-shadow: inset 0 0 150px rgba(34, 197, 94, 0.3); }
+    .tint-red { background-color: rgba(239, 68, 68, 0.05) !important; box-shadow: inset 0 0 150px rgba(239, 68, 68, 0.3); }
+
+    .rl-header { text-align: center; margin-bottom: 48px; text-shadow: 0 4px 10px rgba(0,0,0,0.8); }
+    .rl-header h2 { font-size: 4.5rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 10px; transition: color 0.3s, text-shadow 0.3s; }
+    .rl-header p { font-size: 1.5rem; color: #cbd5e1; font-family: 'Playfair Display', serif; font-style: italic; }
+    
+    .text-green-glow { color: #4ade80; text-shadow: 0 0 20px rgba(74, 222, 128, 0.8); }
+    .text-red-glow { color: #f87171; text-shadow: 0 0 20px rgba(248, 113, 113, 0.8); }
+
+    .rl-track { position: relative; width: 100%; max-width: 1024px; height: 256px; background: var(--glass-bg); backdrop-filter: blur(10px); border-radius: 30px; border: 2px solid var(--glass-border); overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
+    .finish-line { position: absolute; right: 10%; top: 0; bottom: 0; width: 10px; background: rgba(0,0,0,0.5); display: flex; flex-direction: column; justify-content: space-around; padding: 8px 0; border-left: 1px solid rgba(255,255,255,0.1); border-right: 1px solid rgba(255,255,255,0.1); }
+    .finish-line div { width: 100%; height: 10px; background: var(--gold-accent); box-shadow: 0 0 10px var(--gold-accent); }
+
+    .rl-player { position: absolute; top: 50%; transform: translate(-50%, -50%); left: 0%; display: flex; flex-direction: column; align-items: center; transition: left 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 10;}
+    .player-icon { width: 64px; height: 64px; background: linear-gradient(135deg, #60a5fa, #2563eb); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; box-shadow: 0 10px 20px rgba(37, 99, 235, 0.5); border: 2px solid rgba(255,255,255,0.5); }
+    .rl-player span { margin-top: 12px; font-weight: bold; color: #93c5fd; letter-spacing: 2px;}
+
+    .rl-doll-container { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; }
+    .rl-doll-container span { margin-top: 12px; font-weight: bold; color: #fdba74; letter-spacing: 2px;}
+    .doll { width: 56px; height: 120px; position: relative; transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55); transform: rotateY(180deg); filter: drop-shadow(0 10px 10px rgba(0,0,0,0.5)); }
+    .doll.looking { transform: rotateY(0deg); }
+    .doll-head { width: 56px; height: 64px; background: #f8e3d4; border-radius: 16px; border: 2px solid rgba(0,0,0,0.2); display: flex; flex-direction: column; align-items: center; padding-top: 16px; position: relative; }
+    .doll-eyes { display: flex; gap: 12px; margin-top: 8px; }
+    .eye { width: 8px; height: 8px; background: #18181b; border-radius: 50%; transition: 0.3s; }
+    .doll.looking .eye { background: #ff2a2a; box-shadow: 0 0 15px #ff2a2a, 0 0 5px #ff2a2a; }
+    .doll-mouth { width: 12px; height: 6px; background: #ef4444; border-radius: 10px; margin-top: 12px; }
+    .doll-body { width: 48px; height: 50px; background: #f97316; border-radius: 8px 8px 0 0; margin: 4px auto 0; position: relative; }
+    .doll-body::before { content: ''; position: absolute; top:0; left:0; right:0; height: 16px; background: #facc15; border-radius: 8px 8px 0 0; }
+
+    /* =========================================
+       GAME 2: IDENTIFY CHANGES
+       ========================================= */
+    .id-header { text-align: center; margin-bottom: 40px; max-width: 700px; padding: 0 24px; text-shadow: 0 4px 10px rgba(0,0,0,0.8); }
+    .id-header h2 { font-size: 3.5rem; font-weight: 900; color: white; margin-bottom: 10px; }
+    .timer-text { font-size: 5rem; font-weight: 900; color: white; text-shadow: 0 0 20px rgba(255,255,255,0.5); font-family: 'Playfair Display', serif;}
+    .text-blue-600 { font-size: 1.8rem; color: #93c5fd; font-family: 'Playfair Display', serif; font-style: italic; }
+    .text-emerald-600 { font-size: 2.2rem; color: #6ee7b7; font-family: 'Playfair Display', serif; font-style: italic; text-shadow: 0 0 15px rgba(110, 231, 183, 0.5);}
+
+    .id-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding: 40px; background: var(--glass-bg); backdrop-filter: blur(15px); border-radius: 40px; box-shadow: 0 25px 50px rgba(0,0,0,0.6); border: 1px solid var(--glass-border); }
+    .grid-btn { width: 130px; height: 130px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 24px; display: flex; align-items: center; justify-content: center; transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); cursor: default; box-shadow: inset 0 0 20px rgba(255,255,255,0.02); }
+    .grid-btn.playable { cursor: pointer; }
+    .grid-btn.playable:hover { background: rgba(255,255,255,0.1); transform: scale(1.08) translateY(-5px); border-color: rgba(255,255,255,0.3); box-shadow: 0 10px 20px rgba(0,0,0,0.3), inset 0 0 20px rgba(255,255,255,0.05); }
+    .grid-btn.playable:active { transform: scale(0.95); }
+    .grid-btn svg { width: 64px; height: 64px; stroke-width: 2.5; filter: drop-shadow(0 0 8px currentColor); }
+
+    /* Glowing neon colors for the shapes to pop against the night sky */
+    .c-red { stroke: #ff8a8a; }
+    .c-blue { stroke: #8ab4ff; }
+    .c-green { stroke: #8aff8a; }
+    .c-yellow { stroke: #ffe28a; }
+    .c-purple { stroke: #d48aff; }
+    .c-orange { stroke: #ffb48a; }
+
+    /* =========================================
+       OVERLAYS
+       ========================================= */
+    .overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); padding: 24px; animation: fadeIn 0.4s; }
+    .overlay-card { background: var(--glass-bg); border: 1px solid rgba(255,255,255,0.2); border-radius: 40px; padding: 50px; text-align: center; max-width: 600px; width: 100%; box-shadow: 0 30px 60px rgba(0,0,0,0.8), inset 0 0 40px rgba(255,255,255,0.05); }
+    .overlay-card svg { width: 90px; height: 90px; margin: 0 auto 24px; filter: drop-shadow(0 0 15px currentColor); }
+    .overlay-card h3 { font-size: 3.5rem; color: white; margin-bottom: 16px; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+    .overlay-card p { font-size: 1.5rem; color: #cbd5e1; margin-bottom: 40px; font-family: 'Playfair Display', serif; font-style: italic;}
+    .overlay-btns { display: flex; flex-direction: column; gap: 16px; }
+  </style>
+</head>
+<body>
+
+  <div id="app-container">
+    
+    <div id="screen-home" class="screen active">
+      <div class="header-text">
+        <div class="icon-container"><i data-feather="moon"></i></div>
+        <h1>Celestial Games</h1>
+        <p>Simple games, elegantly designed.</p>
+      </div>
+
+      <div class="cards-container">
+        <button class="game-card" onclick="startGame('RED_LIGHT')">
+          <div class="card-bg bg-red"></div>
+          <h2>Red Light Green Light</h2>
+          <p>Move carefully when the light is green. Don't get caught in the dark!</p>
+          <div class="play-link text-red">Play Now <i data-feather="arrow-right"></i></div>
+        </button>
+
+        <button class="game-card" onclick="startGame('IDENTIFY')">
+          <div class="card-bg bg-blue"></div>
+          <h2>Identify Changes</h2>
+          <p>Memorize the glowing constellation and find the shape that shifts.</p>
+          <div class="play-link text-blue">Play Now <i data-feather="arrow-right"></i></div>
+        </button>
+      </div>
+
+      <footer>Designed for accessibility and fun.</footer>
+    </div>
+
+    <div id="screen-redlight" class="screen tint-green">
+      <button class="btn-back" onclick="goHome()"><i data-feather="home"></i> Back</button>
+      
+      <div class="rl-header">
+        <h2 id="rl-title" class="text-green-glow">Green Light!</h2>
+        <p>Press Right Arrow Key to Move</p>
+      </div>
+
+      <div class="rl-track">
+        <div class="finish-line">
+          <div></div><div></div><div></div><div></div><div></div>
+          <div></div><div></div><div></div><div></div><div></div>
+        </div>
+
+        <div id="rl-player" class="rl-player">
+          <div class="player-icon"><i data-feather="arrow-right"></i></div>
+          <span>YOU</span>
+        </div>
+
+        <div class="rl-doll-container">
+          <div id="rl-doll" class="doll">
+            <div class="doll-head">
+              <div class="doll-eyes">
+                <div class="eye"></div><div class="eye"></div>
+              </div>
+              <div class="doll-mouth"></div>
+            </div>
+            <div class="doll-body"></div>
+          </div>
+          <span>DOLL</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="screen-identify" class="screen">
+      <button class="btn-back" onclick="goHome()"><i data-feather="home"></i> Back</button>
+
+      <div class="id-header">
+        <h2>Identify the Change</h2>
+        <div id="id-status-text">
+          <p class="text-blue-600">Memorize the stars!</p>
+          <div id="id-timer" class="timer-text">5</div>
+        </div>
+      </div>
+
+      <div class="id-grid" id="id-grid">
+        </div>
+    </div>
+
+    <div id="overlay" class="overlay hidden">
+      <div class="overlay-card">
+        <div id="overlay-icon"></div>
+        <h3 id="overlay-title"></h3>
+        <p id="overlay-desc"></p>
+        <div class="overlay-btns">
+          <button id="btn-replay" class="btn btn-success">Play Again</button>
+          <button class="btn btn-secondary" onclick="goHome()">Back to Home</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Initialize Feather Icons for static HTML elements
+    feather.replace();
+
+    /* =========================================
+       GLOBAL STATE & NAVIGATION
+       ========================================= */
+    let currentGame = 'HOME';
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+    }
+
+    function goHome() {
+      clearAllIntervals();
+      showScreen('screen-home');
+      document.getElementById('overlay').classList.add('hidden');
+    }
+
+    function startGame(gameId) {
+      if (gameId === 'RED_LIGHT') {
+        showScreen('screen-redlight');
+        initRedLight();
+      } else if (gameId === 'IDENTIFY') {
+        showScreen('screen-identify');
+        initIdentify();
+      }
+    }
+
+    function clearAllIntervals() {
+      if (rlTimer) clearTimeout(rlTimer);
+      if (idInterval) clearInterval(idInterval);
+      window.removeEventListener('keydown', handleRLMove);
+    }
+
+    function showOverlay(title, desc, iconName, iconColor, isWin) {
+      const overlay = document.getElementById('overlay');
+      const iconDiv = document.getElementById('overlay-icon');
+      
+      iconDiv.innerHTML = `<i data-feather="${iconName}"></i>`;
+      iconDiv.style.color = iconColor;
+      
+      document.getElementById('overlay-title').textContent = title;
+      document.getElementById('overlay-desc').textContent = desc;
+      
+      const btn = document.getElementById('btn-replay');
+      btn.className = isWin ? 'btn btn-success' : 'btn btn-danger';
+      btn.textContent = isWin ? 'Play Again' : 'Try Again';
+      
+      btn.onclick = () => {
+        overlay.classList.add('hidden');
+        if (currentGame === 'RED_LIGHT') initRedLight();
+        else initIdentify();
+      };
+      
+      feather.replace();
+      overlay.classList.remove('hidden');
+    }
+
+
+    /* =========================================
+       GAME 1: RED LIGHT GREEN LIGHT
+       ========================================= */
+    let rlStatus = 'PLAYING';
+    let isRedLight = false;
+    let playerPosition = 0;
+    let rlTimer = null;
+    const finishLine = 90;
+
+    function initRedLight() {
+      currentGame = 'RED_LIGHT';
+      rlStatus = 'PLAYING';
+      isRedLight = false;
+      playerPosition = 0;
+      
+      document.getElementById('rl-player').style.left = '0%';
+      updateLightUI();
+      
+      window.addEventListener('keydown', handleRLMove);
+      startLightCycle();
+    }
+
+    function startLightCycle() {
+      if (rlStatus !== 'PLAYING') return;
+      
+      const nextInterval = isRedLight 
+        ? Math.random() * 2000 + 1000  // Red lasts 1-3s
+        : Math.random() * 3000 + 2000; // Green lasts 2-5s
+        
+      rlTimer = setTimeout(() => {
+        isRedLight = !isRedLight;
+        updateLightUI();
+        startLightCycle();
+      }, nextInterval);
+    }
+
+    function updateLightUI() {
+      const screen = document.getElementById('screen-redlight');
+      const title = document.getElementById('rl-title');
+      const doll = document.getElementById('rl-doll');
+
+      if (isRedLight) {
+        screen.className = 'screen tint-red active';
+        title.className = 'text-red-glow';
+        title.textContent = 'Red Light!';
+        doll.classList.add('looking');
+      } else {
+        screen.className = 'screen tint-green active';
+        title.className = 'text-green-glow';
+        title.textContent = 'Green Light!';
+        doll.classList.remove('looking');
+      }
+    }
+
+    function handleRLMove(e) {
+      if (e.key !== 'ArrowRight' || rlStatus !== 'PLAYING') return;
+
+      if (isRedLight) {
+        // Lose
+        rlStatus = 'ELIMINATED';
+        clearAllIntervals();
+        showOverlay('Eliminated!', 'You moved during a Red Light.', 'skull', '#f87171', false);
+        return;
+      }
+
+      playerPosition += 5;
+      document.getElementById('rl-player').style.left = `${playerPosition}%`;
+
+      if (playerPosition >= finishLine) {
+        // Win
+        rlStatus = 'WON';
+        clearAllIntervals();
+        confetti({
+          particleCount: 100,
+          spread: 70,
+          origin: { y: 0.6 },
+          colors: ['#fbbf24', '#ffffff', '#60a5fa'] // Theme matching confetti
+        });
+        showOverlay('Yayy !!! You won.', 'You reached the finish line safely!', 'award', '#fbbf24', true);
+      }
+    }
+
+
+    /* =========================================
+       GAME 2: IDENTIFY CHANGES
+       ========================================= */
+    const SHAPES = ['circle', 'square', 'triangle', 'star'];
+    const COLORS = ['c-red', 'c-blue', 'c-green', 'c-yellow', 'c-purple', 'c-orange'];
+
+    let idStatus = 'MEMORIZING';
+    let idTimer = 5;
+    let idInterval = null;
+    let gridData = [];
+    let changedIndex = null;
+
+    function initIdentify() {
+      currentGame = 'IDENTIFY';
+      idStatus = 'MEMORIZING';
+      idTimer = 5;
+      changedIndex = null;
+      gridData = [];
+
+      for (let i = 0; i < 9; i++) {
+        gridData.push({
+          shape: SHAPES[Math.floor(Math.random() * SHAPES.length)],
+          color: COLORS[Math.floor(Math.random() * COLORS.length)]
+        });
+      }
+
+      renderGrid();
+      updateIdUI();
+      
+      idInterval = setInterval(() => {
+        idTimer--;
+        if (idTimer > 0) {
+          updateIdUI();
+        } else {
+          clearInterval(idInterval);
+          triggerChange();
+        }
+      }, 1000);
+    }
+
+    function updateIdUI() {
+      const statusDiv = document.getElementById('id-status-text');
+      if (idStatus === 'MEMORIZING') {
+        statusDiv.innerHTML = `
+          <p class="text-blue-600">Memorize the stars!</p>
+          <div class="timer-text">${idTimer}</div>
+        `;
+      } else if (idStatus === 'PLAYING') {
+        statusDiv.innerHTML = `<p class="text-emerald-600">Which shape changed?</p>`;
+      }
+    }
+
+    function triggerChange() {
+      idStatus = 'PLAYING';
+      changedIndex = Math.floor(Math.random() * 9);
+      
+      const current = gridData[changedIndex];
+      let newShape = current.shape;
+      let newColor = current.color;
+
+      while (newShape === current.shape && newColor === current.color) {
+        newShape = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+        newColor = COLORS[Math.floor(Math.random() * COLORS.length)];
+      }
+
+      gridData[changedIndex] = { shape: newShape, color: newColor };
+      
+      updateIdUI();
+      renderGrid();
+    }
+
+    function renderGrid() {
+      const container = document.getElementById('id-grid');
+      container.innerHTML = '';
+
+      gridData.forEach((item, index) => {
+        const btn = document.createElement('button');
+        btn.className = `grid-btn ${idStatus === 'PLAYING' ? 'playable' : ''}`;
+        
+        btn.innerHTML = `<i data-feather="${item.shape}" class="${item.color}"></i>`;
+        
+        if (idStatus === 'PLAYING') {
+          btn.onclick = () => handleShapeClick(index);
+        }
+        
+        container.appendChild(btn);
+      });
+      
+      feather.replace();
+    }
+
+    function handleShapeClick(index) {
+      if (idStatus !== 'PLAYING') return;
+
+      if (index === changedIndex) {
+        idStatus = 'WON';
+        confetti({
+          particleCount: 100,
+          spread: 70,
+          origin: { y: 0.6 },
+          colors: ['#fbbf24', '#ffffff', '#60a5fa']
+        });
+        showOverlay('Yayy !!! You won.', 'You correctly identified the changed shape!', 'award', '#fbbf24', true);
+      } else {
+        // Optional: add visual feedback for wrong click if desired.
+      }
+    }
+  </script>
+</body>
+</html>

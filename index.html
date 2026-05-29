@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CogniClick Quest | Cognitive Therapy</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =========================================
+           BASE & THEME VARIABLES
+           ========================================= */
+        :root {
+            --text-light: #f8fafc;
+            --text-muted: #cbd5e1;
+            --gold-accent: #fbbf24;
+            --gold-hover: #f59e0b;
+            --cyan-accent: #38bdf8;
+            
+            /* Glassmorphism settings */
+            --glass-bg: rgba(15, 23, 42, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            /* Set the background image */
+            background-image: url('home.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-color: #020617; /* Fallback */
+            
+            font-family: 'Nunito', sans-serif;
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        /* The dark semi-transparent overlay to ensure text readability */
+        .bg-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(0, 0, 0, 0.25);
+            z-index: -1;
+        }
+
+        /* Typography */
+        h1, h2, h3, h4 {
+            font-family: 'Playfair Display', serif;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        h1 { font-size: 2.5rem; color: var(--gold-accent); }
+        h2 { font-size: 2.8rem; color: #ffffff; text-align: center; margin-bottom: 20px;}
+        h3 { font-size: 1.8rem; color: var(--cyan-accent); }
+
+        p { font-size: 1.15rem; color: var(--text-muted); margin-bottom: 15px; }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px 60px 20px;
+        }
+
+        /* =========================================
+           NAVIGATION BAR
+           ========================================= */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            margin: 20px 0 50px 0;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            box-shadow: var(--glass-shadow);
+        }
+
+        nav {
+            display: flex;
+            gap: 25px;
+        }
+
+        .nav-link {
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            padding: 8px 12px;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--gold-accent);
+            border-bottom: 2px solid var(--gold-accent);
+        }
+
+        /* =========================================
+           GLASS BOX MODULES
+           ========================================= */
+        .glass-box {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: var(--glass-shadow);
+            margin-bottom: 40px;
+        }
+
+        .hero { text-align: center; }
+        .hero p { font-size: 1.4rem; max-width: 800px; margin: 0 auto 30px auto; }
+
+        /* =========================================
+           GAMES / DISORDERS GRID
+           ========================================= */
+        .grid-2-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .game-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: rgba(20, 30, 50, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .game-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.6), inset 0 0 15px rgba(251, 191, 36, 0.1);
+            border-color: rgba(251, 191, 36, 0.4);
+        }
+
+        .game-card h3 { color: var(--gold-accent); margin-bottom: 10px; font-size: 2rem;}
+        .game-card h4 { color: #ffffff; font-family: 'Nunito', sans-serif; font-size: 1.2rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px; opacity: 0.8;}
+        
+        .btn {
+            display: inline-block;
+            text-align: center;
+            padding: 15px 30px;
+            margin-top: 20px;
+            text-decoration: none;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #020617;
+            background: var(--gold-accent);
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(251, 191, 36, 0.4);
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            background: var(--gold-hover);
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(251, 191, 36, 0.6);
+        }
+
+        .btn:active { transform: scale(0.98); }
+
+        /* =========================================
+           IMPACT SECTION
+           ========================================= */
+        .impact-section {
+            margin-top: 60px;
+        }
+        
+        .impact-list {
+            margin-top: 20px;
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .impact-list li {
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            padding-left: 30px;
+            position: relative;
+        }
+
+        /* Custom glowing bullet points */
+        .impact-list li::before {
+            content: '✦';
+            position: absolute;
+            left: 0;
+            color: var(--cyan-accent);
+            font-size: 1.5rem;
+            line-height: 1;
+            text-shadow: 0 0 10px var(--cyan-accent);
+        }
+
+        .impact-list strong {
+            color: #ffffff;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem;
+            letter-spacing: 1px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 1rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 900px) {
+            header { flex-direction: column; gap: 20px; text-align: center; border-radius: 20px;}
+            nav { flex-wrap: wrap; justify-content: center; }
+            .grid-2-col { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-overlay"></div>
+
+    <div class="container">
+        <header>
+            <h1>CogniClick</h1>
+            <nav>
+                <a href="concussion.html" class="nav-link clickable">TBI / Concussion</a>
+                <a href="flying.html" class="nav-link clickable">Multiple Sclerosis</a>
+                <a href="parkinson.html" class="nav-link clickable">Parkinson's</a>
+                <a href="stroke.html" class="nav-link clickable">Stroke</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="glass-box hero">
+                <h2>Rebuild. Recover. Level Up.</h2>
+                <p>A beautifully designed, beautifully accessible cognitive training platform built specifically for neurological rehabilitation. Play to heal.</p>
+            </section>
+
+            <section class="grid-2-col">
+                
+                <div class="game-card">
+                    <div>
+                        <h3>TBI & Concussions</h3>
+                        <h4>Featured Game: NeuroFind</h4>
+                        <p>Focuses on visual scanning, object identification, and rebuilding processing speed in a low-sensory, distraction-free environment.</p>
+                    </div>
+                    <a href="concussion.html" class="btn clickable">Play NeuroFind</a>
+                </div>
+                
+                <div class="game-card">
+                    <div>
+                        <h3>Multiple Sclerosis</h3>
+                        <h4>Featured Game: Flying Friends</h4>
+                        <p>Combat "brain fog" and cognitive fatigue. This continuous tracking game exercises cognitive flexibility and sustained attention.</p>
+                    </div>
+                    <a href="flying.html" class="btn clickable">Play Flying Friends</a>
+                </div>
+
+                <div class="game-card">
+                    <div>
+                        <h3>Parkinson's Disease</h3>
+                        <h4>Featured Game: Celestial Sort</h4>
+                        <p>Practice task-switching and dual-tasking mechanisms. Designed with accessible, large-target interfaces for impaired motor control.</p>
+                    </div>
+                    <a href="parkinson.html" class="btn clickable">Play Celestial Sort</a>
+                </div>
+
+                <div class="game-card">
+                    <div>
+                        <h3>Stroke Recovery</h3>
+                        <h4>Featured Game: Hemispatial Hero</h4>
+                        <p>Targeted therapy for overcoming hemispatial neglect and rebuilding vital visual-motor integration pathways post-stroke.</p>
+                    </div>
+                    <a href="stroke.html" class="btn clickable">Play Hemispatial Hero</a>
+                </div>
+
+            </section>
+
+            <section class="glass-box impact-section">
+                <h2>The Clinical Impact</h2>
+                <p style="text-align: center; max-width: 800px; margin: 0 auto 40px auto;">
+                    Following a neurological injury, patients often experience decreased processing speed, reduced attention spans, and sensory overload. Traditional therapies can sometimes feel tedious or visually overwhelming, leading to fatigue and burnout. <strong>Here is how our platform solves this:</strong>
+                </p>
+                
+                <ul class="impact-list">
+                    <li><strong>Reduced Visual Noise:</strong> By utilizing carefully selected color palettes and dark themes, we prevent sensory overload, allowing the brain to focus entirely on the cognitive task at hand.</li>
+                    <li><strong>Targeted Neuroplasticity:</strong> Each game is engineered to fire specific neural pathways, promoting the brain's natural ability to rewire and heal itself after trauma.</li>
+                    <li><strong>Paced Recovery:</strong> With customizable speeds and difficulty tiers (from Glider to Jet), patients are never pushed past their cognitive fatigue threshold.</li>
+                    <li><strong>Positive Feedback Loops:</strong> Soft audio cues and satisfying visual rewards trigger dopamine release, keeping patients motivated to continue their daily therapy.</li>
+                </ul>
+            </section>
+        </main>
+
+        <footer>
+            <p>© 2026 NeuroRehab. Built for elegant recovery.</p>
+        </footer>
+    </div>
+
+    <script>
+        let audioCtx;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // Updated beep to sound more like a soft, elegant celestial chime
+        function playSoftChime() {
+            initAudio();
+
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+
+            // A higher, softer frequency for a "glassy" chime sound
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(880, audioCtx.currentTime); // A5 note
+
+            // Smooth fade out
+            gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0.1, audioCtx.currentTime + 0.02);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.3);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const clickableElements = document.querySelectorAll('.clickable');
+            
+            clickableElements.forEach(element => {
+                element.addEventListener('click', () => {
+                    playSoftChime();
+                });
+            });
+        });
+    </script>
+</body>
+</html>

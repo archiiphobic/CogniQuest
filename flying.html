@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flying Friends - Midnight Gold</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&family=Righteous&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================================
+       Reset & Midnight Blue/Gold Theme Variables
+       ========================================= */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Nunito', sans-serif; /* New friendly & clean body font */
+    }
+
+    :root {
+      /* Black & Dark Blue Theme */
+      --bg-top: #020617; 
+      --bg-mid: #0f172a; 
+      --bg-bot: #1e293b; 
+      
+      /* Accents */
+      --theme-blue: #3b82f6;
+      --theme-cyan: #38bdf8;
+      --theme-gold: #fbbf24; 
+      --theme-gold-bright: #fef08a; 
+      
+      --text-light: #f8fafc;
+      --glass-bg: rgba(15, 23, 42, 0.85);
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      background-color: var(--bg-top);
+      color: var(--text-light);
+      font-size: 18px; 
+    }
+
+    /* Headings & Special Elements get the cool Arcade Font */
+    h1, h2, .hud-value, #target-name, .start-btn, th, .nav-btn {
+      font-family: 'Righteous', cursive;
+      letter-spacing: 1px;
+    }
+
+    /* =========================================
+       Sidebar Navigation
+       ========================================= */
+    #sidebar {
+      width: 280px; 
+      background: linear-gradient(180deg, #020617 0%, #0f172a 100%);
+      border-right: 2px solid rgba(59, 130, 246, 0.3);
+      box-shadow: 4px 0 20px rgba(0,0,0,0.8);
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+    }
+
+    #sidebar h1 {
+      font-size: 2.5rem;
+      color: var(--theme-blue);
+      padding: 30px 20px;
+      text-align: center;
+      border-bottom: 1px solid rgba(59, 130, 246, 0.2);
+      margin-bottom: 10px;
+      text-shadow: 0 0 12px rgba(59, 130, 246, 0.6);
+    }
+
+    .nav-btn {
+      padding: 20px 25px;
+      border: none;
+      background: none;
+      text-align: left;
+      font-size: 1.3rem; 
+      color: #94a3b8;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border-left: 6px solid transparent;
+    }
+
+    .nav-btn:hover {
+      background: rgba(59, 130, 246, 0.15);
+      color: var(--theme-cyan);
+    }
+
+    .nav-btn.active {
+      background: rgba(59, 130, 246, 0.2);
+      color: var(--theme-gold);
+      border-left: 6px solid var(--theme-gold);
+      text-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+      box-shadow: inset 5px 0 15px rgba(251, 191, 36, 0.1);
+    }
+
+    /* =========================================
+       Main Content & Sky Gradient
+       ========================================= */
+    #main-content {
+      flex: 1;
+      position: relative;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 50%, var(--bg-bot) 100%);
+      overflow: hidden;
+    }
+
+    /* Clouds and Moon Image Overlay */
+    #bg-clouds {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 100%;
+      z-index: 5;
+      pointer-events: none;
+      opacity: 0.7; 
+      animation: gentleBob 3s ease-in-out infinite alternate;
+      filter: drop-shadow(0 0 25px rgba(59, 130, 246, 0.2));
+    }
+
+    @keyframes gentleBob {
+      from { transform: translateY(-3px); }
+      to { transform: translateY(3px); }
+    }
+
+    .view-section {
+      display: none;
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 10;
+    }
+
+    .view-section.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* =========================================
+       Glowing Score Bar (HUD)
+       ========================================= */
+    #score-bar {
+      position: absolute;
+      top: 25px;
+      width: 90%;
+      max-width: 1000px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 2px solid rgba(251, 191, 36, 0.4); 
+      border-radius: 60px;
+      padding: 20px 50px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7), 0 0 20px rgba(251, 191, 36, 0.2);
+      z-index: 20;
+    }
+
+    .hud-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hud-label {
+      font-size: 1rem; 
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--theme-cyan);
+      margin-bottom: 5px;
+    }
+
+    .hud-value {
+      font-size: 2.5rem; 
+      color: var(--theme-gold);
+      text-shadow: 0 0 15px rgba(251, 191, 36, 0.7);
+    }
+
+    #target-name {
+      font-size: 3.2rem; 
+      color: var(--theme-gold-bright);
+      text-shadow: 0 0 20px rgba(254, 240, 138, 0.8);
+      text-transform: uppercase;
+      letter-spacing: 3px;
+    }
+
+    /* =========================================
+       Falling Animals
+       ========================================= */
+    .animal {
+      position: absolute;
+      width: 190px; 
+      height: auto;
+      cursor: crosshair;
+      z-index: 15;
+      pointer-events: auto;
+      user-select: none;
+      -webkit-user-drag: none;
+      transition: transform 0.1s;
+      filter: drop-shadow(0px 15px 20px rgba(0,0,0,0.8)) drop-shadow(0px 0px 10px rgba(255,255,255,0.1));
+    }
+    
+    .animal:active {
+      transform: scale(0.85);
+      filter: brightness(1.3) drop-shadow(0 0 25px var(--theme-gold));
+    }
+
+    /* =========================================
+       Overlays (Start / Game Over)
+       ========================================= */
+    .overlay-panel {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--glass-bg);
+      backdrop-filter: blur(15px);
+      border: 2px solid var(--theme-blue);
+      padding: 60px;
+      border-radius: 25px;
+      text-align: center;
+      box-shadow: 0 0 50px rgba(59, 130, 246, 0.5);
+      z-index: 30;
+      width: 90%;
+      max-width: 600px;
+    }
+
+    .overlay-panel h2 {
+      margin-bottom: 25px; 
+      color: var(--theme-gold);
+      font-size: 3.8rem;
+      text-shadow: 0 0 15px rgba(251, 191, 36, 0.6);
+    }
+    
+    .start-btn {
+      background: linear-gradient(45deg, #1e3a8a, #3b82f6);
+      color: white;
+      border: 2px solid var(--theme-cyan);
+      padding: 18px 50px;
+      font-size: 1.8rem;
+      border-radius: 50px;
+      cursor: pointer;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      box-shadow: 0 8px 25px rgba(59, 130, 246, 0.5);
+      transition: all 0.2s;
+      margin-top: 30px;
+    }
+    
+    .start-btn:hover { 
+      transform: translateY(-4px) scale(1.05);
+      box-shadow: 0 12px 35px rgba(59, 130, 246, 0.8);
+      background: linear-gradient(45deg, #2563eb, #60a5fa);
+    }
+
+    /* =========================================
+       Rules & History Pages
+       ========================================= */
+    .content-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(15px);
+      border: 2px solid rgba(59, 130, 246, 0.4);
+      padding: 50px;
+      border-radius: 20px;
+      width: 85%;
+      max-width: 900px;
+      margin-top: 60px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.8);
+      overflow-y: auto;
+      max-height: 80vh;
+      color: var(--text-light);
+    }
+
+    .content-card h2 { 
+      color: var(--theme-gold); 
+      font-size: 3.2rem; 
+      margin-bottom: 30px; 
+      border-bottom: 2px solid rgba(251, 191, 36, 0.3); 
+      padding-bottom: 15px;
+      text-shadow: 0 0 10px rgba(251, 191, 36, 0.4);
+    }
+    
+    .content-card p, .content-card li { 
+      font-size: 1.35rem; 
+      line-height: 1.8; 
+      margin-bottom: 18px; 
+    }
+
+    /* History Table */
+    table { width: 100%; border-collapse: collapse; margin-top: 30px; font-size: 1.3rem; }
+    th, td { padding: 20px; text-align: left; border-bottom: 1px solid rgba(59, 130, 246, 0.3); }
+    th { 
+      background-color: rgba(59, 130, 246, 0.15); 
+      color: var(--theme-gold); 
+      text-transform: uppercase; 
+      letter-spacing: 2px;
+      font-size: 1.5rem;
+    }
+    td { color: var(--text-light); font-weight: 700; }
+    tr:hover { background-color: rgba(255, 255, 255, 0.08); }
+
+    /* Flash effect for correct clicks */
+    .flash-correct { animation: flashBlue 0.3s ease-out; }
+    @keyframes flashBlue {
+      0% { box-shadow: inset 0 0 0 0 rgba(0, 0, 0, 0); }
+      50% { box-shadow: inset 0 0 150px 30px rgba(59, 130, 246, 0.5); }
+      100% { box-shadow: inset 0 0 0 0 rgba(0, 0, 0, 0); }
+    }
+  </style>
+</head>
+<body>
+
+  <nav id="sidebar">
+    <h1>Flying Friends</h1>
+    <button class="nav-btn" onclick="alert('Redirecting to Home...')">🏠 HOME</button>
+    <button class="nav-btn active" data-target="game-view">🎮 PLAY GAME</button>
+    <button class="nav-btn" data-target="rules-view">📖 RULES</button>
+    <button class="nav-btn" data-target="history-view">📊 TRACK RECORDS</button>
+  </nav>
+
+  <main id="main-content">
+    
+    <img src="clouds.png" id="bg-clouds" alt="Clouds and Moon">
+
+    <section id="game-view" class="view-section active">
+      
+      <div id="score-bar" style="display: none;">
+        <div class="hud-group">
+          <div class="hud-label">Current Score</div>
+          <div class="hud-value" id="score-val">0</div>
+        </div>
+        
+        <div class="hud-group">
+          <div class="hud-label">Find Target</div>
+          <div id="target-name">ANIMAL</div>
+        </div>
+
+        <div class="hud-group">
+          <div class="hud-label">Fall Speed</div>
+          <div class="hud-value"><span id="speed-val">1.0</span>x</div>
+        </div>
+      </div>
+
+      <div id="start-screen" class="overlay-panel">
+        <h2>Flying Friends</h2>
+        <p style="margin-bottom: 25px; font-size: 1.4rem; color: #cbd5e1;">Tap the correct animals before they vanish into the dark!</p>
+        <button class="start-btn" onclick="startGame()">Start Game</button>
+      </div>
+
+      <div id="game-over-screen" class="overlay-panel" style="display: none;">
+        <h2 id="game-over-title">Game Over!</h2>
+        <p style="font-size: 1.4rem; margin-bottom: 25px; color: #94a3b8;" id="game-over-reason">Reason</p>
+        <p style="font-size: 2.2rem; font-weight: bold; color: var(--theme-gold); margin-bottom: 30px; text-shadow: 0 0 15px rgba(251, 191, 36, 0.6);">
+          Final Score: <span id="final-score" class="hud-value" style="font-size: 3rem;">0</span>
+        </p>
+        <button class="start-btn" onclick="startGame()">Play Again</button>
+      </div>
+
+    </section>
+
+    <section id="rules-view" class="view-section">
+      <div class="content-card">
+        <h2>How to Play "Flying Friends"</h2>
+        <ul>
+          <li><strong>Identify the Target:</strong> Look at the large glowing text in the center of the Score Bar to see which animal friend you need to find.</li>
+          <li><strong>Catch Them:</strong> Giant animals will continuously fall through the night sky. Tap or click on the requested animal before it falls off the screen!</li>
+          <li><strong>Level Up:</strong> Every time you catch the correct animal, your score increases and the game speeds up slightly.</li>
+          <li><strong>Game Over:</strong> The game ends immediately if you accidentally tap the <em>wrong</em> animal, or if you let the <em>correct</em> animal slip away past the bottom of the screen.</li>
+        </ul>
+        <br>
+        <div style="text-align: center;">
+          <button class="start-btn" onclick="switchTab('game-view')">Play Now</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="history-view" class="view-section">
+      <div class="content-card">
+        <h2>Track Records</h2>
+        <table id="history-table">
+          <thead>
+            <tr>
+              <th>Date & Time</th>
+              <th>Score Reached</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody">
+            </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* ==========================================
+       TAB NAVIGATION LOGIC
+       ========================================== */
+    const navBtns = document.querySelectorAll('.nav-btn[data-target]');
+    const views = document.querySelectorAll('.view-section');
+
+    navBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        switchTab(btn.getAttribute('data-target'));
+      });
+    });
+
+    function switchTab(targetId) {
+      if (gameState.isPlaying && targetId !== 'game-view') {
+        endGame("Game paused/cancelled by navigation.");
+      }
+
+      navBtns.forEach(b => {
+        if(b.getAttribute('data-target') === targetId) b.classList.add('active');
+        else b.classList.remove('active');
+      });
+
+      views.forEach(view => {
+        if(view.id === targetId) view.classList.add('active');
+        else view.classList.remove('active');
+      });
+
+      if (targetId === 'history-view') {
+        loadHistory();
+      }
+    }
+
+    /* ==========================================
+       GAME LOGIC & CLICK HANDLING
+       ========================================== */
+    
+    const ANIMALS = [
+      { name: 'FOX', src: 'fox.png' },
+      { name: 'LION', src: 'lion.png' },
+      { name: 'BUNNY', src: 'bunny.png' },
+      { name: 'BUTTERFLY', src: 'butterfly.png' },
+      { name: 'ELEPHANT', src: 'elephant.png' }
+    ];
+
+    const gameState = {
+      isPlaying: false,
+      score: 0,
+      speedMultiplier: 1.0,
+      currentTarget: null,
+      activeEntities: [],
+      spawnIntervalId: null,
+      animationFrameId: null
+    };
+
+    const scoreBar = document.getElementById('score-bar');
+    const targetNameEl = document.getElementById('target-name');
+    const scoreValEl = document.getElementById('score-val');
+    const speedValEl = document.getElementById('speed-val');
+    const startScreen = document.getElementById('start-screen');
+    const gameOverScreen = document.getElementById('game-over-screen');
+    const mainContent = document.getElementById('main-content');
+
+    function startGame() {
+      gameState.isPlaying = true;
+      gameState.score = 0;
+      gameState.speedMultiplier = 1.0;
+      
+      gameState.activeEntities.forEach(ent => ent.el.remove());
+      gameState.activeEntities = [];
+
+      startScreen.style.display = 'none';
+      gameOverScreen.style.display = 'none';
+      scoreBar.style.display = 'flex';
+      
+      updateUI();
+      pickNewTarget();
+
+      gameState.spawnIntervalId = setInterval(spawnAnimal, 1200);
+      gameState.animationFrameId = requestAnimationFrame(gameLoop);
+    }
+
+    function pickNewTarget() {
+      const randomIndex = Math.floor(Math.random() * ANIMALS.length);
+      gameState.currentTarget = ANIMALS[randomIndex];
+      targetNameEl.textContent = gameState.currentTarget.name;
+    }
+
+    function spawnAnimal() {
+      if (!gameState.isPlaying) return;
+
+      const isTarget = Math.random() < 0.40;
+      let animalData;
+      
+      if (isTarget) {
+        animalData = gameState.currentTarget;
+      } else {
+        const distractors = ANIMALS.filter(a => a.name !== gameState.currentTarget.name);
+        animalData = distractors[Math.floor(Math.random() * distractors.length)];
+      }
+
+      const img = document.createElement('img');
+      img.src = animalData.src;
+      img.className = 'animal';
+      img.draggable = false; 
+      
+      const containerWidth = mainContent.clientWidth;
+      const animalWidth = 190; 
+      
+      const startX = 20 + Math.random() * (containerWidth - animalWidth - 40); 
+      const startY = -220; 
+
+      img.style.left = `${startX}px`;
+      img.style.top = `${startY}px`;
+
+      img.addEventListener('pointerdown', (e) => {
+        e.preventDefault(); 
+        e.stopPropagation(); 
+        handleAnimalClick(animalData.name, img);
+      });
+
+      mainContent.appendChild(img);
+
+      gameState.activeEntities.push({
+        el: img,
+        data: animalData,
+        y: startY,
+        dead: false
+      });
+    }
+
+    function handleAnimalClick(clickedName, imgElement) {
+      if (!gameState.isPlaying) return;
+
+      if (clickedName === gameState.currentTarget.name) {
+        // --- CORRECT HIT! ---
+        gameState.score += 10;
+        gameState.speedMultiplier += 0.05; 
+        updateUI();
+        
+        mainContent.classList.remove('flash-correct');
+        void mainContent.offsetWidth; 
+        mainContent.classList.add('flash-correct');
+
+        imgElement.remove();
+        const index = gameState.activeEntities.findIndex(e => e.el === imgElement);
+        if (index > -1) gameState.activeEntities[index].dead = true;
+
+        pickNewTarget(); 
+      } else {
+        // --- WRONG HIT! ---
+        endGame(`Oops! You tapped the ${clickedName} instead of the ${gameState.currentTarget.name}.`);
+      }
+    }
+
+    function updateUI() {
+      scoreValEl.textContent = gameState.score;
+      speedValEl.textContent = gameState.speedMultiplier.toFixed(1);
+    }
+
+    function gameLoop() {
+      if (!gameState.isPlaying) return;
+
+      const baseSpeed = 2.5; 
+      const currentSpeed = baseSpeed * gameState.speedMultiplier;
+      const screenHeight = window.innerHeight;
+
+      for (let i = 0; i < gameState.activeEntities.length; i++) {
+        let ent = gameState.activeEntities[i];
+        if (ent.dead) continue;
+
+        ent.y += currentSpeed;
+        ent.el.style.transform = `translateY(${ent.y}px)`;
+
+        if (ent.y > screenHeight + 100) {
+          ent.dead = true;
+          ent.el.remove();
+
+          if (ent.data.name === gameState.currentTarget.name) {
+            endGame(`Oh no! The ${ent.data.name} escaped!`);
+            return; 
+          }
+        }
+      }
+
+      gameState.activeEntities = gameState.activeEntities.filter(e => !e.dead);
+      gameState.animationFrameId = requestAnimationFrame(gameLoop);
+    }
+
+    function endGame(reasonText) {
+      gameState.isPlaying = false;
+      clearInterval(gameState.spawnIntervalId);
+      cancelAnimationFrame(gameState.animationFrameId);
+      
+      saveScore(gameState.score);
+      
+      scoreBar.style.display = 'none';
+      document.getElementById('game-over-reason').textContent = reasonText;
+      document.getElementById('final-score').textContent = gameState.score;
+      gameOverScreen.style.display = 'block';
+    }
+
+    /* ==========================================
+       HISTORY / LOCAL STORAGE
+       ========================================== */
+    function saveScore(score) {
+      if (score === 0) return; 
+      const history = JSON.parse(localStorage.getItem('ff_history') || '[]');
+      history.unshift({
+        date: new Date().toLocaleString(),
+        score: score
+      });
+      if (history.length > 50) history.pop();
+      localStorage.setItem('ff_history', JSON.stringify(history));
+    }
+
+    function loadHistory() {
+      const tbody = document.getElementById('history-tbody');
+      const history = JSON.parse(localStorage.getItem('ff_history') || '[]');
+      
+      tbody.innerHTML = '';
+
+      if (history.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="2" style="text-align:center; color:#94a3b8;">No games played yet. Play a game to see your records!</td></tr>';
+        return;
+      }
+
+      history.forEach(record => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${record.date}</td><td><strong style="color: var(--theme-gold); font-size: 1.8rem; font-family: 'Righteous', cursive;">${record.score}</strong></td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    loadHistory();
+
+  </script>
+</body>
+</html>

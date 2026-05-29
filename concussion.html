@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEUROFIND — Flight Rehab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="concussion.css" />
+</head>
+<body>
+
+  <button id="btn-home-global" class="btn-global-home">🏠 Home</button>
+
+  <canvas id="bg-canvas"></canvas>
+
+  <div id="screen-home" class="screen active">
+    <div class="home-wrap">
+      <div class="top-badge"><span class="badge-dot"></span> FLIGHT TRACKER <span class="badge-dot"></span></div>
+      <div class="home-hero">
+        <h1 class="hero-title">Neuro<em>Find</em></h1>
+        <div class="hero-divider"><span></span><span class="divider-gem">✈️</span><span></span></div>
+        <p class="hero-sub">Fly your plane. Catch the targets.<br/>Dodge the rest.</p>
+      </div>
+
+      <div class="collection-panel">
+        <div class="panel-header">
+          <span class="panel-icon">📦</span> TOTAL CARGO HOLD
+          <span class="collection-count" id="collection-count">0 items</span>
+        </div>
+        <div class="collection-grid" id="collection-grid">
+          <span class="empty-msg">No cargo yet — start your flight</span>
+        </div>
+      </div>
+
+      <div class="diff-row">
+        <button class="diff-btn" data-mode="easy">🌱 Glider</button>
+        <button class="diff-btn active" data-mode="normal">⚡ Propeller</button>
+        <button class="diff-btn" data-mode="hard">🔥 Jet</button>
+      </div>
+
+      <button class="btn-primary" id="btn-start">BEGIN FLIGHT</button>
+
+      <div class="sector-trail">
+        <span class="trail-label">ZONES</span>
+        <span class="trail-node active">I</span><span class="trail-line"></span>
+        <span class="trail-node">II</span><span class="trail-line"></span>
+        <span class="trail-node">III</span><span class="trail-line"></span>
+        <span class="trail-node">IV</span><span class="trail-line"></span>
+        <span class="trail-node">V</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-intro" class="screen">
+    <div class="intro-wrap">
+      <div class="intro-sector-tag" id="intro-sector">ZONE I</div>
+      <h2 class="intro-title" id="intro-name">Clear Skies</h2>
+      <div class="intro-divider"><span></span><span class="divider-gem">🍃</span><span></span></div>
+      <p class="intro-desc" id="intro-desc">Use <strong>UP/DOWN ARROWS</strong> to steer.<br/>Catch targets. Avoid everything else.<br/><span style="color:#E74C3C; font-weight:bold;">One mistake restarts the zone.</span></p>
+      <button class="btn-primary" id="btn-go">TAKEOFF</button>
+    </div>
+  </div>
+
+  <div id="screen-game" class="screen">
+    <div class="game-hud">
+      <div class="hud-center">
+        <div class="hud-chip" id="hud-sector-chip">ZONE I</div>
+      </div>
+      <div class="hud-score-wrap">
+        <div class="hud-lbl">SCORE</div>
+        <div class="hud-score" id="hud-score">0</div>
+      </div>
+    </div>
+
+    <div class="timer-outer">
+      <div class="timer-fill" id="timer-fill"></div>
+    </div>
+
+    <div class="target-stage">
+      <div class="target-eyebrow">CATCH THIS TARGET:</div>
+      <div class="target-word" id="target-word">APPLE</div>
+      <div class="target-footer">
+        <span class="round-info" id="round-info">Target 1 of 5</span>
+      </div>
+    </div>
+
+    <div class="altitude-meter"><div class="alt-indicator" id="alt-indicator"></div></div>
+
+    <div class="cargo-box" id="cargo-box">
+      <div class="cargo-box-title">CARGO SECURED</div>
+      <div class="cargo-box-items" id="cargo-box-items"></div>
+    </div>
+
+    <div class="play-field" id="play-field">
+      <div class="trees-layer" id="trees-layer"></div>
+      <div class="objects-layer" id="objects-layer"></div>
+      <div class="ground-bar"></div>
+
+      <div class="char-wrap" id="char-wrap">
+        <div class="char-body" id="char-body">✈️</div>
+      </div>
+    </div>
+    
+    <div class="game-flash" id="game-flash"></div>
+  </div>
+
+  <div id="screen-lc" class="screen">
+    <div class="lc-wrap">
+      <div class="lc-sector-tag" id="lc-sector-tag">FLIGHT COMPLETE</div>
+      <div class="lc-icon" id="lc-icon">🏆</div>
+      <h2 class="lc-title" id="lc-title">All Zones Cleared!</h2>
+      <div class="lc-divider"><span></span><span class="divider-gem">✈️</span><span></span></div>
+      <div class="lc-stats" id="lc-stats"></div>
+      <div class="lc-btns">
+        <button class="btn-primary" id="btn-next">Return to Base</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="concussion.js"></script>
+</body>
+</html>
